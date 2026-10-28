@@ -1,0 +1,14 @@
+Content licence
+
+Copyright (c) 2026 the Pimpin' Ain't Easy developers
+
+The text and prompts in the prompts/ and docs/ folders of this repository are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0), except as noted below.
+
+To view a copy of this licence, visit https://creativecommons.org/licenses/by/4.0/
+
+Attribution: "the Pimpin' Ain't Easy developers", with a link to this repository.
+
+Not covered: the song lyrics in prompts/music/ (the blocks headed "Lyrics") are shown for reference only and
+are not licensed for reuse. The artist names, the label name and the game's name are not licensed as marks.
+The code in tools/ is covered by LICENSE (MIT), not by this licence.

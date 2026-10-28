@@ -1,0 +1,12 @@
+# credentials and local config never go in this repo
+*.env
+.env*
+board.json
+board_ids.json
+client_secret*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
