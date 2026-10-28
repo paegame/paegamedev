@@ -47,4 +47,5 @@ Two more of the published singles, the title track and a reggae record, are not 
 entered for their released takes could not be confirmed, and a prompt shown here is the prompt that was run or
 nothing.
 
-The lyrics are shown for reference and are not covered by the content licence; see `LICENSE-CONTENT`.
+The lyrics are under the content licence like the rest of this folder (`LICENSE-CONTENT`): cover them, with
+attribution. The released recordings are not in this repository and are not licensed by it.

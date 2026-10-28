@@ -21,7 +21,7 @@ The devlogs show the game; this repo shows how it is made.
 | `tools/review/` | a review page and its stills packed into one HTML file a reviewer opens on a phone | MIT |
 | `tools/public-guard/` | the check this repo runs on itself before every commit | MIT |
 | `prompts/sleeves/` | two published singles' sleeve prompts, and the rule behind them: a predicament, not a portrait | CC BY 4.0 |
-| `prompts/music/` | five published singles' style prompts and lyrics, and how the prompts are built | CC BY 4.0 (lyrics excepted) |
+| `prompts/music/` | five published singles' style prompts and lyrics, and how the prompts are built | CC BY 4.0 |
 | `docs/` | the workflow: one editor and many agents, the team board, the verifier's note, measure never assume | CC BY 4.0 |
 
 ## Running the tools
@@ -39,7 +39,9 @@ Every script answers `--help`. The ones that would change something have a dry r
 ## Licences
 
 Code under `tools/` is MIT (`LICENSE`). Text under `prompts/` and `docs/` is CC BY 4.0 (`LICENSE-CONTENT`),
-except the song lyrics in `prompts/music/`, which are shown for reference only.
+the song lyrics included: cover them, sample them, write the next verse, with attribution. The licences cover the
+files in this repository and nothing else: the game, its source and content, the released recordings and the
+names of the game, the label and the artists are not licensed here.
 
 ## Before every commit
 
