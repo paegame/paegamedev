@@ -1,0 +1,14 @@
+{
+  "board": "My-Team-Board",
+  "lists": ["How this board works", "Lead: your move", "Backlog", "Ready", "In progress", "Waiting", "Review", "Done"],
+  "labels": {"Lead": "red", "Coordinator": "purple", "Builder": "blue", "Verifier": "sky", "Writer": "green",
+             "Code": "black", "Music": "pink", "Video": "orange"},
+  "agent_labels": {"lead": "Lead", "coordinator": "Coordinator", "builder": "Builder", "verifier": "Verifier",
+                   "writer": "Writer"},
+  "default_label": "Coordinator",
+  "table": "TASKS.example.md",
+  "ids_file": "board_ids.json",
+  "row_key": "[A-Z]{1,4}-?\\d+",
+  "done_words": ["done", "delivered", "merged", "published"],
+  "refuse": ["https?://", "(?i)\\bf[u]nd(?:ing|s)?\\b", "(?i)\\bspons[o]r", "(?i)\\bpric[e]", "(?i)\\bpassw[o]rd"]
+}
