@@ -159,7 +159,7 @@ class Lock:
                     print("EDITOR_LOCK acquired by %s" % who)
                     return 0
             if time.time() >= deadline:
-                print("EDITOR_LOCK busy: held by '%s' for %d min; queue: %s- call acquire again"
+                print("EDITOR_LOCK busy: held by '%s' for %d min; queue: %s; call acquire again"
                       % (self.holder(), self.held_min(), self.waiting()))
                 return 2
             time.sleep(min(15, max(0.0, deadline - time.time())) or 0.1)
