@@ -2,6 +2,13 @@
 
 One entry a drop: what was added and why it is useful.
 
+## Between drops, 31 Oct 2026
+
+- **`README.md`**: a system diagram of how the agents share one editor (builders in worktrees, headless
+  runners with the two `-ini` overrides, the editor lane and its advisory lock, the coordinator's merge,
+  rebuild and relaunch, and the recovery after an agent is stopped), with a reading of it. Useful as the
+  one-page map of `tools/unreal-agent/` before the longer `docs/one-editor-many-agents.md`.
+
 ## Drop 1, 28 Oct 2026
 
 The first drop: the agent workflow around one Unreal editor, the soundtrack's measurement, and the prompt craft
