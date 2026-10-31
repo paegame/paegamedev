@@ -11,6 +11,63 @@ names replaced by arguments, and comes with a README that says what it does not 
 
 The devlogs show the game; this repo shows how it is made.
 
+## How the agents share one editor
+
+The picture the tools in `tools/unreal-agent/` are built around. Several agents work on one Unreal project on
+one machine: builders compile in their own git worktrees, headless runners boot the project without a window to
+run checks, one agent at a time drives the live editor, and a coordinator merges, rebuilds and hands the editor
+on. The rules are in `docs/one-editor-many-agents.md`, with the failure each one came from.
+
+```mermaid
+flowchart TB
+    subgraph builders["Builders (one git worktree each)"]
+        B1["builder A<br/>worktree, branch"]
+        B2["builder B<br/>worktree, branch"]
+        BC["build_check.py<br/>both targets, prints BUILD_EXIT=rc<br/>waits out a colliding build"]
+        B1 --> BC
+        B2 --> BC
+    end
+
+    subgraph headless["Headless runners (beside the editor, never in it)"]
+        HR["UnrealEditor-Cmd -game -nullrhi<br/>+ headless_flags: NO_MCP, NO_REMOTE<br/>-abslog to the runner's own log"]
+        V["one verdict line per check<br/>(the chain greps the line, not the log)"]
+        HR --> V
+    end
+
+    subgraph lane["The editor lane (one holder at a time)"]
+        LOCK["editor_lock.py<br/>a directory under the main checkout's Saved/<br/>advisory, ticket queue, break with a reason"]
+        ED["the one live editor<br/>launched with Live Coding off<br/>MCP server on its port"]
+        EA["editor-lane agent<br/>Play, captures, imports, console commands"]
+        EA -- "acquire name" --> LOCK
+        LOCK -- "acquired / busy: held by ..." --> EA
+        EA -- "drives over MCP" --> ED
+    end
+
+    subgraph coord["Coordinator"]
+        M["merge the builder's branch to main<br/>rebuild the main checkout, editor closed"]
+        ST["editor_state.py<br/>editor, headless boots, builds,<br/>Live Coding, Play from the log"]
+        RL["relaunch.py<br/>quit, relaunch with -NoLiveCoding and its -ini line,<br/>--wait-mcp until the port answers"]
+        M --> RL
+        ST -. "after any agent stops:<br/>status, then break the lock<br/>only when the holder is gone" .-> LOCK
+    end
+
+    BC -- "BUILD_EXIT=0 on both targets" --> M
+    RL --> ED
+    HR -. "same project settings as the editor;<br/>the two -ini overrides keep it off<br/>the editor's MCP port and Python group" .-> ED
+    ED -. "Live Coding off, so UnrealBuildTool<br/>accepts builds from every worktree" .-> BC
+```
+
+Reading the picture: the editor is one resource with one queue, and everything else is arranged so it can keep
+running. Builders never open it; they compile in worktrees and test for the one line `BUILD_EXIT=0`. Headless
+runners read the same project settings the editor does, so each boot carries the two overrides that stop it
+opening a second MCP server or Python listener on the editor's ports (`headless_flags.py`); without them, calls
+meant for the editor are answered by the wrong process with plausible results. The lock is a directory under
+the main checkout, so every worktree sees the same one; it is advisory, and the rule lives in the agents'
+instructions. After any agent is stopped by its harness, the coordinator asks what is running
+(`editor_state.py`) and who holds the lock before anyone touches the editor, and breaks a lock only when its
+holder is known to be gone. A relaunch (`relaunch.py`) always turns Live Coding off, because a running editor's
+Live Coding session holds a mutex that makes UnrealBuildTool refuse every editor-target build on the machine.
+
 ## What is here
 
 | Folder | What | Licence |
