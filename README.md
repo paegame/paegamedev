@@ -11,6 +11,13 @@ names replaced by arguments, and comes with a README that says what it does not 
 
 The devlogs show the game; this repo shows how it is made.
 
+## Where the game is
+
+A single-player game for adults, made in Unreal Engine 5.8 and set in an invented American city in 1976. It is in
+development, coming in 2027. If you came here from the game's commercial: the film was cut by the tools in
+`tools/film/` (the story is in `docs/how-the-commercial-was-made.md`), and `wiki-sample/` holds a few pages of the
+developers' own wiki about the game, built by `tools/wiki/`. Open `wiki-sample/index.html` to read them.
+
 ## How the agents share one editor
 
 The picture the tools in `tools/unreal-agent/` are built around. Several agents work on one Unreal project on
@@ -72,19 +79,25 @@ Live Coding session holds a mutex that makes UnrealBuildTool refuse every editor
 
 | Folder | What | Licence |
 |---|---|---|
-| `tools/unreal-agent/` | many agents, one editor, one machine: the editor lock, the build check, the headless flags, the editor's state, the relaunch | MIT |
+| `tools/unreal-agent/` | many agents, one editor, one machine: the editor lock, the build check, the headless flags, the editor's state, the relaunch, the machine's engine slots, the stall watchdog | MIT |
+| `tools/wiki/` | a game's wiki built whole from an outline, researchers' fact files, page notes and picked stills; a made-up example; task templates for the research, pictures and update passes | MIT |
+| `tools/film/` | a film cut to a record by agents that cannot hear or watch: the beat and bar reader, the join scorer, a cut from a shot list held as data, frame sheets, a review page; a generated example | MIT |
 | `tools/trello/` | a Trello board kept as the picture of a markdown task table, with a guard that refuses credentials; a dry-run-first catch-up runner | MIT |
 | `tools/audio/` | loudness (LUFS, true peak) and tempo measurement for a game soundtrack, and the method | MIT |
 | `tools/review/` | a review page and its stills packed into one HTML file a reviewer opens on a phone | MIT |
-| `tools/public-guard/` | the check this repo runs on itself before every commit | MIT |
+| `tools/public-guard/` | the check this repo runs on itself before every commit, and once over its whole history | MIT |
 | `prompts/sleeves/` | two published singles' sleeve prompts, and the rule behind them: a predicament, not a portrait | CC BY 4.0 |
 | `prompts/music/` | five published singles' style prompts and lyrics, and how the prompts are built | CC BY 4.0 |
-| `docs/` | the workflow: one editor and many agents, the team board, the verifier's note, measure never assume | CC BY 4.0 |
+| `docs/` | the workflow: one editor and many agents, two branches, the team board, the verifier's note, the scored review, briefing a build crew, measure never assume, the wiki, the commercial; `docs/templates/` holds the reviewer's, the build crew's and the standing rules' templates | CC BY 4.0 |
+| `docs/commercial-frames/` | six frames of the game's commercial, illustrating the doc | all rights reserved |
+| `wiki-sample/` | a few pages of the developers' own wiki about the game, built by `tools/wiki/` | all rights reserved |
 
 ## Running the tools
 
-Python 3.8 or newer. Most scripts need only the standard library; `tools/audio/` needs numpy, and
-`tools/review/` uses Pillow when it is there. Paths come from arguments or two environment variables:
+Python 3.8 or newer. Most scripts need only the standard library; `tools/audio/` and two of `tools/film/` need
+numpy, `tools/film/` needs ffmpeg on the path, and `tools/review/` and `tools/wiki/` use Pillow when it is there.
+`python -I` (the isolated mode the scripts are checked in) does not see packages installed with `pip install
+--user`; use a virtual environment, or run without `-I`. Paths come from arguments or two environment variables:
 
 | Variable | Means | Default |
 |---|---|---|
@@ -96,14 +109,17 @@ Every script answers `--help`. The ones that would change something have a dry r
 ## Licences
 
 Code under `tools/` is MIT (`LICENSE`). Text under `prompts/` and `docs/` is CC BY 4.0 (`LICENSE-CONTENT`),
-the song lyrics included: cover them, sample them, write the next verse, with attribution. The licences cover the
-files in this repository and nothing else: the game, its source and content, the released recordings and the
-names of the game, the label and the artists are not licensed here.
+the song lyrics included: cover them, sample them, write the next verse, with attribution. Two folders are the
+exception: `wiki-sample/` and `docs/commercial-frames/` show the game itself, and their text and pictures are © the
+developers, all rights reserved; look and link, do not copy. The licences cover the files in this repository and
+nothing else: the game, its source and content, the released recordings and the names of the game, the label and
+the artists are not licensed here.
 
 ## Before every commit
 
 ```sh
-python tools/public-guard/guard.py --staged .
+python tools/public-guard/guard.py . --staged --expect <the files you staged>
 ```
 
-It prints nothing when the tree is clean. See `tools/public-guard/README.md`.
+It prints nothing when the tree and the staged lines are clean and the staged set is exactly the files named. See
+`tools/public-guard/README.md`.

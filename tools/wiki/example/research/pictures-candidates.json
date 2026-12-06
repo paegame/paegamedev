@@ -1,0 +1,16 @@
+{
+ "comment": "A picture researcher's candidates: picked by id (page#index) with pictures.py pick, after the numbered sheets are looked at.",
+ "pages": {
+  "town": [
+   {"path": "pictures/town-map.png", "caption": "The paper map of Wickhaven: the coast, the three streets, and the lamps of both rounds as gold dots.", "where": "the map screen", "people": false}
+  ],
+  "town-harbour": [
+   {"path": "pictures/harbour.png", "caption": "The quay at dusk with its lamps lit, and the lighthouse at the end of the breakwater.", "where": "the quay, 18:40", "people": false},
+   {"path": "pictures/town-map.png", "caption": "The harbour on the map.", "where": "the map screen", "people": false}
+  ],
+  "town-lamps": [
+   {"path": "pictures/lamp.png", "caption": "A lamp of the Hill Round, lit, against the brick of the steps.", "where": "the Hill Round, 19:10", "people": false},
+   {"path": "pictures/harbour.png", "caption": "The six quay lamps lit at dusk.", "where": "the quay, 18:40", "people": false}
+  ]
+ }
+}

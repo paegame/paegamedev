@@ -55,6 +55,23 @@ rather than "it depends on the boot type" is what keeps it followed.
   Close, build, relaunch is the coordinator's loop after a merge.
 - **A chain tests the line, not the mood**: `BUILD_EXIT=0` is the pass. A wall of log scrolling past is not.
 
+## Engine slots: the machine, not just the window
+
+The lock keeps two agents out of one editor. It does nothing about memory. Headless runners and builders start
+engines and compilers of their own, and each one is several gigabytes. Agents that each checked "is there room for
+one more?" and then started an engine passed the same check in the same minute, and the machine ran out of memory.
+
+The fix is a fixed number of slots for the whole machine (`tools/unreal-agent/rig_slot.py`): every engine, every
+editor session and every build holds one while it runs. A slot is a file only one process can create, so two
+agents can never both take the last one. Waiters queue first come, first served. A reading of frame times takes
+every slot, because another agent's rendering engine on the same graphics card spoils it.
+
+## When everything goes quiet
+
+The coordinator only runs when something wakes it. If the whole session pauses, every agent stops at once and
+none of them can notice. A watchdog started as a background task (`tools/unreal-agent/watchdog.py`) exits when no
+file under the agents' folders has changed for 45 minutes, and its exit is the wake-up.
+
 ## Play needs the window
 
 An editor that is not the foreground window throttles itself (the editor's background CPU setting) and Play

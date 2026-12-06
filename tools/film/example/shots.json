@@ -1,0 +1,26 @@
+{
+ "title": "The example film",
+ "size": [640, 360],
+ "fps": 30,
+ "takes": "media",
+ "music": "work/bed.wav",
+ "map": "work/bed-map.json",
+ "scenes": [
+  {"n": 1, "place": "The opening: a moving test card", "until": "bar:2",
+   "shots": [{"take": "clip-a.mp4", "in": 1.0}],
+   "supers": [{"text": "AN EXAMPLE FILM.", "from": "beat:1", "to": "bar:2", "where": "lower-left"}]},
+  {"n": 2, "place": "The first sung line: colour bars", "until": "bar:4",
+   "shots": [{"take": "clip-b.mp4", "in": 0.0}],
+   "supers": [{"text": "WORDS ON A SUNG LINE.", "from": "line:0", "to": "bar:4", "where": "lower-left"}]},
+  {"n": 3, "place": "Two shots, the cut on a beat", "until": "bar:8",
+   "shots": [{"take": "clip-c.mp4", "in": 2.0},
+             {"take": "clip-a.mp4", "in": 4.0, "from": "bar:5+2"}],
+   "stamp": "in development"},
+  {"n": 4, "place": "After the join: the second section", "until": "bar:12",
+   "shots": [{"take": "clip-b.mp4", "in": 3.0}],
+   "supers": [{"text": "THE SECOND LINE.", "from": "line:1", "to": "line:1.end", "where": "lower-right"}]},
+  {"n": 5, "place": "The end card", "until": "end",
+   "shots": [{"take": "clip-c.mp4", "in": 0.0}],
+   "supers": [{"text": "COMING SOON.", "from": "bar:13", "to": "end", "where": "centre", "scale": 6}]}
+ ]
+}

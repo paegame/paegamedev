@@ -1,0 +1,14 @@
+{
+ "lead": "The example film: five scenes cut to sixteen bars of a made-up record, with the record's middle sixteen bars taken out at one join. Everything in it is a test pattern; the faults below are made up, and are written the way a real cut's faults are.",
+ "faults": [
+  {"scene": 3, "at": 11.0, "what": "The cut to the second shot lands on its beat, but jumps from the dark cellular pattern to the bright test card: a jump in brightness the eye feels before it reads the picture. Look at frames 329 and 330 on the sheet."},
+  {"scene": 5, "at": 24.0, "what": "The cellular pattern starts from noise for its first second. A take should start on its action, not before it."}
+ ],
+ "changed": [
+  {"scene": 4, "what": "The words now sit lower right, on the sung line's own length.", "why": "Lower left covered the moving box in the colour bars."}
+ ],
+ "decide": [
+  "Scene 3's stamp: keep IN DEVELOPMENT top right, or move it under the words?",
+  "The record's middle sixteen bars are cut at one join (score 1.000). Listen to it at 0:16.0: keep the join, or play the record from its start for 32 bars?"
+ ]
+}

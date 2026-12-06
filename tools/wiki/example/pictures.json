@@ -1,0 +1,23 @@
+{
+ "town": [
+  {
+   "path": "pictures/town-map.png",
+   "caption": "The paper map of Wickhaven: the coast, the three streets, and the lamps of both rounds as gold dots.",
+   "where": "the map screen"
+  }
+ ],
+ "town-harbour": [
+  {
+   "path": "pictures/harbour.png",
+   "caption": "The quay at dusk with its lamps lit, and the lighthouse at the end of the breakwater.",
+   "where": "the quay, 18:40"
+  }
+ ],
+ "town-lamps": [
+  {
+   "path": "pictures/lamp.png",
+   "caption": "A lamp of the Hill Round, lit, against the brick of the steps.",
+   "where": "the Hill Round, 19:10"
+  }
+ ]
+}

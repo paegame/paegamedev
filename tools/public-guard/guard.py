@@ -1,31 +1,39 @@
 #!/usr/bin/env python3
 """guard.py: scan a tree, and optionally the staged diff, for things a public repo must never carry.
 
-Needs:  Python 3.8+, standard library only; git on PATH for --staged.
+Needs:  Python 3.8+, standard library only; git on PATH for --staged, --expect and --history.
 Fits:   the last step before any commit or push of a public drop: a clean run prints nothing and exits 0.
-Taken:  28 Oct 2026.
+Taken:  28 Oct 2026; drive, MSYS and UNC paths, other copies of this repo, bare agent ids, --expect and
+        --history added 6 Dec 2026.
 
-    python guard.py [PATH ...]            scan files and folders (default: the current folder)
-    python guard.py --staged [--repo DIR] also scan the lines added in `git diff --cached`
-    python guard.py --extra FILE          add your own patterns, one regex a line ('#' starts a comment)
+    python guard.py [PATH ...]              scan files and folders (default: the current folder)
+    python guard.py --staged [--repo DIR]   also scan the lines added in `git diff --cached`, and refuse a
+                                            staged path that git would ignore
+    python guard.py --staged --expect F ... also refuse unless the staged set is exactly these files
+    python guard.py --history [--repo DIR]  also scan every line ever added and every commit message
+    python guard.py --extra FILE            add your own patterns, one regex a line ('#' starts a comment)
 
 What it looks for, by category:
 
   credential   key and token shapes (api_key=..., Bearer ..., sk-..., ghp_..., AKIA..., Google and OAuth
                shapes, private key blocks) and long base64-like runs that mix letters and digits
   business     money and company words a tooling repo has no reason to carry
-  rig          absolute home-folder paths, this machine's host name and user name, the git identity's
-               name and email, GPU driver versions
+  rig          absolute paths of any kind (a drive letter, a home folder, an MSYS or WSL drive path, a UNC
+               share), this machine's host name and user name, the git identity's name and email, GPU
+               driver versions, and a reference to this repo under any account but the one its origin
+               remote names
   email        any email address outside the example.com family
   link         chat, board and private-document hosts
-  key          board keys and agent or session ids (a capital letter, a dash and a number; 24-hex ids, UUIDs, tool-call ids)
+  key          board keys and agent or session ids (a capital letter, a dash and a number; 24-hex ids, UUIDs,
+               tool-call ids, agent ids with or without their prefix)
   private-doc  the naming patterns of internal planning documents
 
 Every hit prints as `path:line: [category] text` (a credential's text is masked) and the exit code is 1.
-Clean: no output, exit 0. Patterns that name THIS machine (host, user, git identity) are read at run time,
-never written into this file; anything else private goes in an --extra file kept outside the repo
-(or in the PUBLIC_GUARD_EXTRA environment variable, a path). The guard skips its own file: its
-patterns are assembled from pieces so that they would not match themselves anyway.
+Clean: no output, exit 0. Patterns that name THIS machine (host, user, git identity, the origin's account)
+are read at run time, never written into this file; anything else private (an old account name, a
+person's name) goes in an --extra file kept outside the repo (or in the PUBLIC_GUARD_EXTRA environment
+variable, a path). The guard skips its own file: its patterns are assembled from pieces so that they
+would not match themselves anyway.
 """
 import argparse
 import getpass
@@ -81,10 +89,16 @@ PATTERNS = [
     ("rig", re.compile(j(r"(?i)\b[A-Z]:[\\/]+", r"Users[\\/]+[^\\/\s\"']+"))),
     ("rig", re.compile(j(r"(?<![\w.])/(?:Us", r"ers|ho", r"me)/(?!<|\{|\$|you\b|me\b|user\b|Shared\b)",
                          r"[A-Za-z][\w.-]*"))),
+    # any drive path at all (a default belongs in an environment variable, never a drive letter), the same
+    # drive as MSYS or WSL writes it (/c/..., /mnt/c/...), and a UNC share (\\host\share)
+    ("rig", re.compile(j(r"(?<![\w])[A-Za-z]", r":[\\/]"))),
+    ("rig", re.compile(j(r"(?<![\w.:/~-])/(?:mn", r"t/)?[A-Za-z]/(?=[\w.~-])"))),
+    ("rig", re.compile(j(r"(?<![\\\w])\\\\", r"[A-Za-z0-9._$-]+\\[A-Za-z0-9._$-]+"))),
     ("rig", re.compile(j(r"(?i)\bdriv", r"er\s+(?:version\s+)?\d{3}\.\d{2}\b"))),
     ("rig", re.compile(j(r"(?i)\bTdr", r"Delay\b"))),
-    # email (the example.com family is fine)
-    ("email", re.compile(j(r"[A-Za-z0-9._%+-]+@(?!(?:[\w-]+\.)*example\.(?:com|org|net)\b)",
+    # email (the example.com family is fine, and so is a service's no-reply address, which is nobody's
+    # mailbox: a co-author trailer carries one)
+    ("email", re.compile(j(r"(?<![\w.%+-])(?!no-?reply@)[A-Za-z0-9._%+-]+@(?!(?:[\w-]+\.)*example\.(?:com|org|net)\b)",
                            r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"))),
     # links to private places
     ("link", re.compile(j(r"(?i)\bcla", r"ude\.ai\b"))),
@@ -97,7 +111,10 @@ PATTERNS = [
     ("key", re.compile(j(r"\bT", r"\d{1,3}\b"))),
     ("key", re.compile(j(r"(?i)\b[0-9a-f]{8}", r"-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"))),
     ("key", re.compile(j(r"\b[0-9a-f]{2", r"4,}\b"))),
-    ("key", re.compile(j(r"\b(?:too", r"lu|ms", r"g|sess", r"ion|age", r"nt)[_-](?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8,}\b"))),
+    ("key", re.compile(j(r"\b(?:too", r"lu|ms", r"g|sess", r"ion|ses", r"n|re", r"q|age", r"nt)[_-](?=[A-Za-z0-9]*\d)",
+                         r"[A-Za-z0-9]{8,}\b"))),
+    # an agent id without its prefix: the letter a and sixteen hex digits
+    ("key", re.compile(j(r"\ba[0-9a-f]{1", r"6}\b"))),
     # private documents
     ("private-doc", re.compile(j(r"\bDecis", r"ions?-\d"))),
     ("private-doc", re.compile(j(r"(?i)\bdecis", r"ion \d{2,}\b"))),
@@ -149,7 +166,23 @@ def runtime_patterns():
         n = (n or "").strip()
         if len(n) >= 3 and n.lower() not in {"user", "root", "admin", "runner", "localhost"}:
             out.append(("rig", re.compile(r"(?i)(?<![\w])" + re.escape(n) + r"(?![\w])")))
+    owner, repo = origin_names()
+    if owner and repo:
+        # this repo's name under any other account: an old home of the repo, or somebody's private fork
+        out.append(("rig", re.compile(r"(?i)(?<![\w.-])(?!" + re.escape(owner) + r"/)[\w.-]+/" + re.escape(repo) +
+                                      r"(?![\w-])")))
     return out
+
+
+def origin_names(repo="."):
+    """(account, repo name) from the origin remote's URL, or (None, None) without one."""
+    try:
+        url = subprocess.run(["git", "-C", repo, "remote", "get-url", "origin"], capture_output=True,
+                             text=True).stdout.strip()
+    except OSError:
+        return None, None
+    m = re.search(r"[:/]([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", url)
+    return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def extra_patterns(path):
@@ -190,23 +223,26 @@ def is_text(path):
 
 
 def files_under(paths):
+    """(path, name as the repo sees it): the name is relative to the folder given, so the folder's own
+    absolute location is never judged, only what lies inside it."""
     for p in paths:
         if os.path.isfile(p):
-            yield p
+            yield p, os.path.basename(p)
             continue
         for dp, dns, fns in os.walk(p):
             dns[:] = [d for d in dns if d not in SKIP_DIRS]
             for fn in sorted(fns):
-                yield os.path.join(dp, fn)
+                f = os.path.join(dp, fn)
+                yield f, os.path.relpath(f, p)
 
 
 def scan_tree(pats, paths, report):
-    for f in files_under(paths):
+    for f, name in files_under(paths):
         if os.path.realpath(os.path.abspath(f)) == SELF:
             continue
-        if CRED_FILE.search(f):
+        if CRED_FILE.search(name):
             report("%s:0: [credential] a credential file by its name" % f)
-        name_hits = scan_line(pats, f.replace("\\", "/"))
+        name_hits = scan_line(pats, name.replace("\\", "/"))
         for cat, text in name_hits:
             report("%s:0: [%s] (in the file name) %s" % (f, cat, mask(cat, text)))
         if not is_text(f):
@@ -217,15 +253,13 @@ def scan_tree(pats, paths, report):
                     report("%s:%d: [%s] %s" % (f, n, cat, mask(cat, text)))
 
 
-def scan_staged(pats, repo, report):
-    try:
-        top = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"],
-                             capture_output=True, text=True, check=True).stdout.strip()
-        diff = subprocess.run(["git", "-C", repo, "diff", "--cached", "-U0", "--no-color", "--no-ext-diff"],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
-    except (OSError, subprocess.CalledProcessError) as e:
-        report("--staged: git failed in %s: %s" % (repo, e))
-        return
+def git_out(repo, *args, stdin=None):
+    return subprocess.run(["git", "-C", repo] + list(args), input=stdin, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=True).stdout
+
+
+def scan_diff(pats, top, diff, label, report):
+    """The added lines of a unified diff (-U0), skipping this file's own."""
     cur, ln = None, 0
     for line in diff.splitlines():
         if line.startswith("+++ "):
@@ -239,25 +273,78 @@ def scan_staged(pats, repo, report):
             continue
         if cur and line.startswith("+"):
             for cat, text in scan_line(pats, line[1:]):
-                report("staged %s:%d: [%s] %s" % (cur, ln, cat, mask(cat, text)))
+                report("%s %s:%d: [%s] %s" % (label, cur, ln, cat, mask(cat, text)))
             ln += 1
+
+
+def scan_staged(pats, repo, report, expect=None):
+    try:
+        top = git_out(repo, "rev-parse", "--show-toplevel").strip()
+        diff = git_out(repo, "diff", "--cached", "-U0", "--no-color", "--no-ext-diff")
+        names = [n for n in git_out(repo, "diff", "--cached", "--name-only", "--diff-filter=ACMR").splitlines() if n]
+        every = [n for n in git_out(repo, "diff", "--cached", "--name-only").splitlines() if n]
+    except (OSError, subprocess.CalledProcessError) as e:
+        report("--staged: git failed in %s: %s" % (repo, e))
+        return
+    scan_diff(pats, top, diff, "staged", report)
+    # a staged path git would ignore (--no-index, so a force-added path is still seen; a "!" rule is no hit)
+    if names:
+        r = subprocess.run(["git", "-C", top, "check-ignore", "--no-index", "-v", "--stdin"], input="\n".join(names),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for line in r.stdout.splitlines():
+            src, _, path = line.partition("\t")
+            if path and ":!" not in src:
+                report("staged %s:0: [ignored] git would ignore this path (%s)" % (path, src))
+    if expect is not None:
+        want = {os.path.relpath(os.path.abspath(p), top).replace("\\", "/") for p in expect}
+        have = set(every)
+        extra, missing = sorted(have - want), sorted(want - have)
+        if extra or missing:
+            report("staged: the staged set is not the named set (extra: %s; named with no change staged: %s)"
+                   % (", ".join(extra) or "none", ", ".join(missing) or "none"))
+
+
+def scan_history(pats, repo, report):
+    """Every commit message and every line ever added, on every branch."""
+    try:
+        top = git_out(repo, "rev-parse", "--show-toplevel").strip()
+        log = git_out(repo, "log", "--all", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=%x00%h%n%B%x01")
+    except (OSError, subprocess.CalledProcessError) as e:
+        report("--history: git failed in %s: %s" % (repo, e))
+        return
+    for chunk in log.split("\0")[1:]:
+        head, _, diff = chunk.partition("\x01")
+        sha, _, msg = head.partition("\n")
+        for n, line in enumerate(msg.splitlines(), 1):
+            for cat, text in scan_line(pats, line):
+                report("history %s message:%d: [%s] %s" % (sha, n, cat, mask(cat, text)))
+        scan_diff(pats, top, diff, "history " + sha, report)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Scan a tree (and the staged diff) for what a public repo must not carry.")
     ap.add_argument("paths", nargs="*", default=["."], help="files or folders to scan (default: .)")
-    ap.add_argument("--staged", action="store_true", help="also scan the lines added in git diff --cached")
-    ap.add_argument("--repo", default=".", help="the repo for --staged (default: .)")
+    ap.add_argument("--staged", action="store_true",
+                    help="also scan the lines added in git diff --cached, and refuse a staged path git would ignore")
+    ap.add_argument("--expect", nargs="+", metavar="FILE",
+                    help="with --staged: refuse unless the staged set is exactly these files")
+    ap.add_argument("--history", action="store_true",
+                    help="also scan every commit message and every line ever added, on every branch")
+    ap.add_argument("--repo", default=".", help="the repo for --staged and --history (default: .)")
     ap.add_argument("--extra", default=os.environ.get("PUBLIC_GUARD_EXTRA"),
                     help="a file of extra regexes, one a line (default: $PUBLIC_GUARD_EXTRA)")
     a = ap.parse_args(argv)
+    if a.expect and not a.staged:
+        ap.error("--expect needs --staged")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     pats = PATTERNS + runtime_patterns() + extra_patterns(a.extra)
     hits = []
     scan_tree(pats, a.paths, hits.append)
     if a.staged:
-        scan_staged(pats, a.repo, hits.append)
+        scan_staged(pats, a.repo, hits.append, a.expect)
+    if a.history:
+        scan_history(pats, a.repo, hits.append)
     for h in hits:
         print(h)
     return 1 if hits else 0

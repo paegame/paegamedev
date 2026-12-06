@@ -1,0 +1,8 @@
+{
+ "comment": "Applied in order by import_facts.py to every fact file it copies in. A pattern in must_not_survive that still matches afterwards stops the copy of that file.",
+ "rules": [
+  [" ?\"KESTREL\" in the code is the project's working name for the game\\.", ""],
+  ["\\bKESTREL\\b", "The game"]
+ ],
+ "must_not_survive": ["(?i)\\bkestrel\\b"]
+}
