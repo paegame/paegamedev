@@ -3,9 +3,9 @@ r"""build_check.py: compile-check one target of an Unreal project and print one 
 
 Needs:  Python 3.8+, standard library only; an Unreal Engine 5 install (taken on 5.8) on Windows or macOS.
 Fits:   after every merge and before any editor launch: a chain of commands tests for BUILD_EXIT=0.
-Taken:  28 Oct 2026.
+Taken:  28 Oct 2026; --slot added 6 Dec 2026.
 
-  python build_check.py [root] [target] [--dry-run]
+  python build_check.py [root] [target] [--dry-run] [--slot OWNER]
 
   root     the project folder that holds exactly one .uproject. Empty or left out: $PAE_PROJECT, else the top
            of the git checkout you are in, else the current folder.
@@ -20,10 +20,14 @@ It writes only under <root>/Saved (the log), and refuses a root that sits inside
 so a build never writes into the engine. Two builds at once collide on UnrealBuildTool's mutex: this waits
 45 s and tries again, up to 27 tries (about twenty minutes), instead of failing.
 
+--slot OWNER holds one of the machine's engine slots (rig_slot.py, beside this file) for the whole build and
+gives it back after. A compile beside a running engine can run a machine out of memory, so where agents share
+slots a build takes one like an engine does. Name it "<agent>-build".
+
   Windows:  <UE_ROOT>\Engine\Build\BatchFiles\Build.bat <target> Win64 Development -project=<uproject>
   macOS:    <UE_ROOT>/Engine/Build/BatchFiles/Mac/Build.sh <target> Mac Development -project=<uproject>
 
-Env:  UE_ROOT       the engine root. Default: the Epic launcher's folder, C:\Program Files\Epic Games\UE_5.8 on
+Env:  UE_ROOT       the engine root. Default: the Epic launcher's folder, %ProgramFiles%\Epic Games\UE_5.8 on
                     Windows, /Users/Shared/Epic Games/UE_5.8 on macOS.
       PAE_PROJECT   the default project root.
 
@@ -38,7 +42,8 @@ import sys
 import time
 
 IS_WIN = sys.platform == "win32"
-DEFAULT_UE = (r"C:\Program Files\Epic Games\UE_5.8" if IS_WIN else "/Users/Shared/Epic Games/UE_5.8")
+DEFAULT_UE = (os.path.join(os.environ.get("ProgramFiles") or "Program Files", "Epic Games", "UE_5.8") if IS_WIN
+              else "/Users/Shared/Epic Games/UE_5.8")
 UE_ROOT = os.environ.get("UE_ROOT") or DEFAULT_UE
 
 
@@ -63,6 +68,14 @@ def main(argv):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     dry = "--dry-run" in argv
     pos = [a for a in argv[1:] if a != "--dry-run"]
+    slot_owner = None
+    if "--slot" in pos:
+        i = pos.index("--slot")
+        if i + 1 >= len(pos) or not pos[i + 1]:
+            print("--slot wants an owner name, for example builder-1-build")
+            return 64
+        slot_owner = pos[i + 1]
+        del pos[i:i + 2]
     if pos and pos[0] in ("-h", "--help"):
         print(__doc__)
         return 0
@@ -96,11 +109,27 @@ def main(argv):
     if dry:
         print("would run: %s" % subprocess.list2cmdline(cmd))
         print("log: %s" % log)
+        if slot_owner:
+            print("would hold a rig slot as %s for the build" % slot_owner)
         return 0
     if not os.path.isfile(cmd[0]):
         print("no build script at %s: set UE_ROOT to the engine root" % cmd[0])
         return 64
     os.makedirs(os.path.dirname(log), exist_ok=True)
+    slot = None
+    if slot_owner:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import rig_slot
+        slot = rig_slot.acquire(slot_owner)
+    try:
+        return build(cmd, log, target)
+    finally:
+        if slot:
+            rig_slot.release(slot)
+
+
+def build(cmd, log, target):
+    """Run the build, waiting out a colliding one; print the testable line and the log's error lines."""
     conflict = re.compile(r"ConflictingInstance|conflicting instance", re.I)
     tries = 0
     while True:

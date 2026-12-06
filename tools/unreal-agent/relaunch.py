@@ -38,7 +38,8 @@ import urllib.error
 import urllib.request
 
 IS_WIN = sys.platform == "win32"
-DEFAULT_UE = (r"C:\Program Files\Epic Games\UE_5.8" if IS_WIN else "/Users/Shared/Epic Games/UE_5.8")
+DEFAULT_UE = (os.path.join(os.environ.get("ProgramFiles") or "Program Files", "Epic Games", "UE_5.8") if IS_WIN
+              else "/Users/Shared/Epic Games/UE_5.8")
 UE_ROOT = os.environ.get("UE_ROOT") or DEFAULT_UE
 NO_LIVE_CODING = ["-NoLiveCoding",
                   "-ini:EditorPerProjectUserSettings:[/Script/LiveCoding.LiveCodingSettings]:bEnabled=False"]
