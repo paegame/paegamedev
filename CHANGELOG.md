@@ -2,6 +2,36 @@
 
 One entry a drop: what was added and why it is useful.
 
+## Drop 2, 6 Dec 2026
+
+The repo brought up to date before it goes public, and three things a stranger arriving from the game's commercial
+would want: how the film was cut, how the game's wiki is made, and a few pages of that wiki.
+
+- **`tools/wiki/`**: `build.py` (a game's wiki built whole, every time, from an outline, researchers' fact files,
+  page notes and a list of picked stills; statuses roll up; pictures resized and renamed), `import_facts.py` (fact
+  files copied in through wording rules, a forbidden word stopping the file), `pictures.py` (numbered contact sheets,
+  picking by id, finding the frames on a review sheet), a made-up four-page example with pictures drawn by a script,
+  and templates for the research, pictures and update passes. Useful to anyone whose project has outgrown memory.
+- **`tools/film/`**: a beat and bar reader, a join scorer and bed builder, a cut built from a JSON shot list with
+  ffmpeg, frame sheets and a seeking review page, with an example generated from test patterns and a click track.
+  Useful to anyone cutting a film to music with tools that cannot listen.
+- **`tools/unreal-agent/`**: `rig_slot.py` (a fixed number of engine slots for the whole machine, first come first
+  served, a reading that can take the machine alone), `watchdog.py` (exits with one line when the agents' folders
+  go quiet, which is what wakes a coordinator), `build_check.py --slot` (a build holds a slot like an engine), and
+  the engine's default root taken from `%ProgramFiles%` instead of a drive letter.
+- **`tools/public-guard/`**: new shapes (any drive path, MSYS and WSL drive paths, UNC shares, this repo's name
+  under another account, bare agent ids), a staged path git would ignore, `--expect` (the staged set must be the
+  named files) and `--history` (every line ever added and every commit message). File names are judged relative to
+  the folder scanned.
+- **`docs/`**: the wiki loop, how the commercial was made (and the three ways of finding more music, two of which
+  failed), the scored review, briefing a build crew, two branches (where work lands and the branch you can always
+  play), the engine slots and the watchdog in the editor notes, and a seventh story in measure never assume (frame
+  times taken with the clock stopped). `docs/templates/` holds the reviewer's, the build crew's and the standing
+  rules' templates.
+- **`wiki-sample/`** and **`docs/commercial-frames/`**: 24 pages of the developers' wiki with 43 stills, and six
+  frames of the commercial. Both show the game and are all rights reserved, not under the repo's licences.
+- **`README.md`**: where the game is, the index brought to today, the two exceptions to the licences.
+
 ## Between drops, 31 Oct 2026
 
 - **`README.md`**: a system diagram of how the agents share one editor (builders in worktrees, headless
