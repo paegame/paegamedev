@@ -4,7 +4,7 @@ Every substantial bug in this game's tooling was a quantity assumed instead of m
 wrong thing. The rule that came out of them: before a fix, measure the fault; before a pass, measure the result;
 and check that the instrument can fail.
 
-## Six of the bugs that taught it
+## Seven of the bugs that taught it
 
 **1. The arm through the sleeve.** A character's arm showed through the back of a coat sleeve. The shoulder was
 rebuilt by eye eight times. Then a dump of the skinned vertices, in the live pose and the reference pose, and a
@@ -33,6 +33,15 @@ about the wrong thing. Now every headless boot turns that server off (`tools/unr
 an import, in the session that did the import. In the next session they were different: the importing session's values are
 not the ones a fresh session loads. Now they are measured in a session that loaded the meshes from disk.
 
+**7. The frame times taken with the clock stopped.** Every change that could cost frame time came with a frame
+reading, and every reading was fine. The readings were all taken with the game's hour held still, so that the
+light was the same from one run to the next. Holding the hour also stopped a step that ran once every game
+minute: a refresh of the shop fronts that woke several systems, each of which walked every part of the city
+generator. With the clock running, the game froze for half a second to three quarters of a second once a game
+minute, and had done for days. No reading showed it, because no reading ran the clock. Now a frame proof for
+anything that touches a timed step is taken with the clock live for a whole game day, and it counts the frames
+over a tenth of a second rather than reporting an average.
+
 ## The habits
 
 - **Measure the fault before touching the fix.** A dump, a count, a capture from a fixed position. If you cannot
@@ -41,5 +50,7 @@ not the ones a fresh session loads. Now they are measured in a session that load
   decoration.
 - **Measure the thing, not its neighbour.** The cloth, not the light; the record, not its prompt; the editor, not
   whichever process answered.
-- **Measure in the conditions that ship.** A fresh session, the packaged build, the encoded file.
+- **Measure in the conditions that ship.** A fresh session, the packaged build, the encoded file, the clock
+  running.
+- **Count the worst frames, not the mean.** A freeze once a minute hardly moves an average.
 - **Write the number down.** "Looks right" does not survive the next change; "0.31 ms, 600 frames" does.
