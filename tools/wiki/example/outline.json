@@ -1,0 +1,20 @@
+{
+ "pages": [
+  {"id": "game", "title": "The Game", "status": "Built", "priority": "Later",
+   "summary": "Light the harbour's lamps before dark, every evening, before the tide turns."},
+  {"id": "town", "title": "The Town",
+   "summary": "The harbour town of Wickhaven: its quay, its lamps and the tide that sets the evening's clock."},
+  {"id": "town-harbour", "parent": "town", "title": "The harbour", "facts": "facts-town#The harbour",
+   "priority": "Later",
+   "summary": "The quay, the breakwater and the lighthouse: where every evening starts."},
+  {"id": "town-lamps", "parent": "town", "title": "Street lamps", "facts": "facts-town#Street lamps",
+   "priority": "Now",
+   "summary": "Thirty-six lamps on two rounds. Lit one by one with the long pole; the oil runs out by dawn.",
+   "next": "The wind that blows a lamp out (the rule is written; the lamps do not flicker yet).",
+   "ask": "Whether a lamp left unlit costs the player anything."},
+  {"id": "town-tide", "parent": "town", "title": "The tide clock", "facts": "facts-town#The tide clock",
+   "priority": "Next",
+   "summary": "The evening ends when the tide turns, not at a fixed hour. Planned; nothing built.",
+   "next": "A one-page design of the tide table."}
+ ]
+}

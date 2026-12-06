@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# the example wiki is built on demand
+tools/wiki/example/site/

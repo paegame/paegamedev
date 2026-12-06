@@ -1,0 +1,13 @@
+{
+ "title": "The Lamplighter: wiki",
+ "subtitle": "An example project for tools/wiki (a made-up game)",
+ "intro": "Everything about **The Lamplighter**, a made-up game used to show how the wiki is built: what is in the game, what is partly built, what is only planned, and what comes next. Every fact names its source.",
+ "footer": "A made-up example for tools/wiki. The game, its town and its sources are invented; no file named here exists.",
+ "as_of": "6 December 2026",
+ "facts_heading": "What the project's files say",
+ "meta_fields": [["next", "Next step"], ["ask", "Waiting on a decision"]],
+ "priorities": ["Now", "Next", "Later"],
+ "tracker": true,
+ "picture_note": "Click a picture for the full size. The example's pictures are drawn by pictures/make_pictures.py.",
+ "pictures": {"max_width": 1600, "thumb_width": 560, "quality": 86}
+}
