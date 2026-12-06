@@ -119,16 +119,21 @@ def panels(path, minw=300, minh=180):
     return 0
 
 
+def beside(path, isdir=False):
+    """A path as given, else the same path taken from this script's folder (as build.py reads --project)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    found = os.path.isdir(path) if isdir else os.path.isfile(path)
+    return path if found else os.path.join(here, path)
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     a = argv[1:]
     if len(a) >= 3 and a[0] == "sheets":
-        return sheets(a[1], a[2])
+        return sheets(beside(a[1]), a[2])
     if len(a) >= 5 and a[0] == "pick" and a[1] == "--project":
-        here = os.path.dirname(os.path.abspath(__file__))
-        project = a[2] if os.path.isdir(a[2]) else os.path.join(here, a[2])
-        return pick(project, a[3], a[4:])
+        return pick(beside(a[2], isdir=True), beside(a[3]), a[4:])
     if len(a) >= 2 and a[0] == "panels":
         return panels(a[1])
     print(__doc__)
