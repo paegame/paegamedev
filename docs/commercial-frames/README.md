@@ -4,7 +4,7 @@
   `docs/how-the-commercial-was-made.md`.
 - **Needs:** nothing; they are pictures.
 - **Fits:** read with the doc: each one shows a step of the method in the finished film.
-- **Taken:** 6 Dec 2026, from the seventh cut.
+- **Taken:** 6 Dec 2026, from the finished film.
 
 **These frames are not under this repository's licences.** The code here is MIT and the text CC BY 4.0, but these
 pictures show the game itself, and the game is not open: text and pictures © the Pimpin' Ain't Easy developers, all

@@ -5,10 +5,10 @@
 - **Needs:** nothing to read it; the tools it describes are in `tools/film/` (Python, numpy, ffmpeg).
 - **Fits:** after a game has enough to show and before anything is posted: a film made the way a build is made, from
   data, with proof at every step and a person deciding at the end.
-- **Taken:** 6 Dec 2026, from the seventh cut.
+- **Taken:** 6 Dec 2026, from the eighth cut.
 
 The finished film runs 3:32.8: 44 scenes, 6,385 frames at 30 frames a second, cut to the game's title track. No
-gameplay was faked and nothing unfinished was hidden. Seven cuts were made over three days, each one kept beside the
+gameplay was faked and nothing unfinished was hidden. Eight cuts were made over three days, each one kept beside the
 one before it.
 
 ## The constraint
@@ -53,8 +53,8 @@ cut and each word its place on the music. A re-cut is one command, and two rules
 
 - **A take is used only if it is named.** A new take arriving in the folder changes nothing until the list names it,
   so a half-finished shoot cannot leak into a cut, and a take that was barred stays out.
-- **A new cut goes under a new name.** Once someone has watched a cut it is never written over. The seventh cut sits
-  beside the six before it.
+- **A new cut goes under a new name.** Once someone has watched a cut it is never written over. The eighth cut sits
+  beside the seven before it.
 
 `tools/film/cut.py` builds a film from such a list; `tools/film/example/shots.json` is a small one.
 
@@ -143,6 +143,17 @@ end the record runs unbroken to its own stop.
 
 What the three attempts teach, in one line: find length in the record's unsung bars, at the joins the record already
 has, and cut the picture to the music rather than the music to the picture.
+
+## The last cut: fix the game, not the film
+
+The seventh cut was nearly the film. Watching it, the person who decides saw two things wrong, and both were faults in
+the game, not in the edit: a character seated at a table was sunk into the sofa with her glass held over her face, and
+a patrol car stood in the street up to its sills, its wheels under the road. Neither was painted out or cut around.
+Each went to a builder as a task (the seated pose leaned the body back into the cushions; a staged car kept the height
+of the point it was first placed at when its stop was moved along a sloping street), each fix came back with
+before-and-after stills, and the three shots were filmed again from the same places. The eighth cut is the seventh with
+those three shots replaced in their own slots: the same music, sample for sample, and every other frame proved the same
+by hash. A film made from the running game is also a test of the game, and what it finds is fixed where it lives.
 
 ## Smaller lessons
 
